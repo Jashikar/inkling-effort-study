@@ -1,0 +1,18 @@
+{
+  "benchmark": "ifeval",
+  "source": {
+    "hf_dataset": "google/IFEval",
+    "split": "train",
+    "subset": {
+      "n": 200,
+      "seed": 20261130,
+      "of": 541
+    },
+    "revision": "966cd89545d6b6acfd7638bc708b98261ca58e84"
+  },
+  "template_version": "ifeval-v1",
+  "seed": 20261130,
+  "n_items": 200,
+  "items_sha256": "sha256:d231c1821c4283401924b540be53a90c98735de01569da5186bf424ef4efbb03",
+  "frozen_at": "2026-11-24T17:09:23.806269+00:00"
+}

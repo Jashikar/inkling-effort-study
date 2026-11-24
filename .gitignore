@@ -1,0 +1,20 @@
+# Environment and secrets
+.venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Private planning notes and local Claude config (not for the public repo)
+*.docx
+.claude/
+
+# Frozen prompts: benchmark text must not be published (GPQA asks for this).
+# Manifests (hashes only) are committed.
+data/**/items.jsonl
+
+# Raw API outputs and scores: large, and may contain benchmark text.
+runs/*
+!runs/.gitkeep
+scores/*
+!scores/.gitkeep

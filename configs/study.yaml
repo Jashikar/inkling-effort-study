@@ -1,0 +1,30 @@
+# Study configuration. Everything that affects a request lives here, and a run
+# directory refuses to resume under a different config (see docs/design.md).
+
+model: thinkingmachines/inkling-2-small   # paid endpoint, not :free
+temperature: 1.0                          # matches the lab's published evals
+max_tokens: 32000                         # TODO(pilot): set above p99 of xhigh total output tokens
+timeout_s: 900                            # xhigh can take minutes; a timeout may still be billed
+
+provider:
+  order: []              # TODO(day 1): pin one provider slug, e.g. ["<slug>"]. Required for pilot/full runs.
+  allow_fallbacks: false
+
+efforts: [none, minimal, low, medium, high, xhigh]   # lowest to highest
+reference_effort: xhigh
+
+concurrency: 4
+max_attempts: 6          # per work item, transient failures only
+cost_cap_usd: 35         # runner stops submitting new work at this total
+seed: 20261130           # work order shuffle, subsets, GPQA choice order
+
+benchmarks:
+  gpqa_diamond: {samples: 2}
+  aime: {samples: 4}                 # TODO: choose the source dataset (e.g. AIME 2026) and check its license
+  ifeval: {samples: 1, subset: 200}
+  livecodebench: {samples: 2, n_recent: 100}   # TODO: needs a sandbox (Docker or WSL2) before scoring
+
+analysis:                # pre-registered; do not change after seeing results
+  bootstrap_resamples: 10000
+  ci: 0.95
+  retain_threshold: 0.95  # "keeps 95% of xhigh" = lower CI bound of the ratio >= 0.95
