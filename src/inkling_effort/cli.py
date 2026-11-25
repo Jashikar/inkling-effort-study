@@ -233,6 +233,25 @@ def cmd_score(args: argparse.Namespace, config: dict[str, Any]) -> None:
         }))
 
 
+def cmd_report(args: argparse.Namespace, config: dict[str, Any]) -> None:
+    """Print per benchmark x effort stats for a scored run, and a full-run cost projection."""
+    from .analysis.report import format_summary, project_full_cost, summarize
+
+    scores_path = SCORES_DIR / args.name / "scores.jsonl"
+    if not scores_path.exists():
+        sys.exit(f"{scores_path} not found; run `inkling score --name {args.name}` first")
+    summary = summarize(scores_path, config["efforts"])
+    print(format_summary(summary))
+    benchmarks = sorted({r["benchmark"] for r in summary})
+    items = {b: len(prompts.load_frozen(DATA_DIR, b)) for b in benchmarks}
+    samples = {b: config["benchmarks"][b]["samples"] for b in benchmarks}
+    projection = project_full_cost(summary, items, samples)
+    print("\nprojected full-run cost (items x samples x 5 efforts, at pilot $/call):")
+    for b, cost in projection.items():
+        print(f"  {b:<13} {items[b]} items x {samples[b]} samples: ${cost:.2f}")
+    print(f"  total: ${sum(projection.values()):.2f}")
+
+
 def main(argv: list[str] | None = None) -> None:
     """Entry point for `uv run inkling`."""
     load_dotenv(PROJECT_ROOT / ".env")
@@ -263,6 +282,10 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("score", help="score a run")
     p.add_argument("--name", required=True)
     p.set_defaults(func=cmd_score)
+
+    p = sub.add_parser("report", help="summarize a scored run and project full-run cost")
+    p.add_argument("--name", required=True)
+    p.set_defaults(func=cmd_report)
 
     args = parser.parse_args(argv)
     args.func(args, load_config(args.config))

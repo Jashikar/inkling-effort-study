@@ -25,3 +25,6 @@ uv run inkling score --name full-v1
 Every request and response is logged before scoring, so results can be re-scored
 without new API calls. How runs, retries, truncation and confidence intervals
 are handled is described in [docs/design.md](docs/design.md).
+
+---
+Built with Claude Code as a pair programmer. The study design, analysis and write-up are my own.
