@@ -3,8 +3,8 @@
 
 model: thinkingmachines/inkling-2-small   # paid endpoint, not :free
 temperature: 1.0                          # matches the lab's published evals
-max_tokens: 32000                         # TODO(pilot): set above p99 of xhigh total output tokens
-timeout_s: 900                            # xhigh can take minutes; a timeout may still be billed
+max_tokens: 131072                        # pilot: 14/300 hit 32k (real work, not loops); 131k probe finished at ~41k
+timeout_s: 3600                           # a 131k-token answer at ~55 tok/s takes ~40 min
 
 provider:
   order: ["primeintellect/fp4"]   # pinned 2026-11-25 after Day 1 (fp4 quantization; $0.15/M in, $0.50/M out)
@@ -13,7 +13,7 @@ provider:
 efforts: [minimal, low, medium, high, xhigh]   # lowest to highest; "none" is rejected by every provider (Day 1)
 reference_effort: xhigh
 
-concurrency: 4
+concurrency: 8            # pilot saw one 429 in 300 calls at 4
 max_attempts: 6          # per work item, transient failures only
 cost_cap_usd: 35         # runner stops submitting new work at this total
 seed: 20261130           # work order shuffle, subsets, GPQA choice order
