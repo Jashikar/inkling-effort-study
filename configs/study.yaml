@@ -7,10 +7,10 @@ max_tokens: 32000                         # TODO(pilot): set above p99 of xhigh 
 timeout_s: 900                            # xhigh can take minutes; a timeout may still be billed
 
 provider:
-  order: []              # TODO(day 1): pin one provider slug, e.g. ["<slug>"]. Required for pilot/full runs.
+  order: ["primeintellect/fp4"]   # pinned 2026-11-25 after Day 1 (fp4 quantization; $0.15/M in, $0.50/M out)
   allow_fallbacks: false
 
-efforts: [none, minimal, low, medium, high, xhigh]   # lowest to highest
+efforts: [minimal, low, medium, high, xhigh]   # lowest to highest; "none" is rejected by every provider (Day 1)
 reference_effort: xhigh
 
 concurrency: 4

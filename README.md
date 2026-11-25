@@ -2,7 +2,8 @@
 
 Thinking Machines published Inkling 2 Small's scores at effort 0.99, but the
 default most users get is lower. This study measures accuracy, output tokens,
-latency and cost at each of OpenRouter's six effort settings, on GPQA Diamond, a
+latency and cost at each of the five effort settings OpenRouter accepts for it
+(minimal to xhigh; `none` is rejected by every provider), on GPQA Diamond, a
 recent math competition, IFEval and LiveCodeBench.
 
 **Status:** setup done, measurements not started. Results and plots will go here.

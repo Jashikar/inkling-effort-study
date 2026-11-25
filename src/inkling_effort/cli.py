@@ -44,6 +44,20 @@ DAY1_PROMPTS = [
 ]
 
 
+# Harder, multi-step problems (not from any benchmark in the study), for checking
+# whether effort changes reasoning length once a problem actually needs thinking.
+DAY1_HARD_PROMPTS = [
+    "What is the remainder when 3^(3^(3^3)) is divided by 1000?",
+    "How many ordered triples of positive integers (a, b, c) satisfy a + b + c = 20 and a < b < c?",
+    "How many positive integers n <= 1000 make 15n a perfect square?",
+    "A 4x4 grid of lights starts all off. Pressing a light toggles it and its orthogonal "
+    "neighbours. What is the minimum number of presses needed to turn every light on?",
+    "Find the number of subsets of {1, 2, ..., 12} whose elements sum to a multiple of 4.",
+    "Three people each pick a uniformly random real number in [0, 1]. What is the "
+    "probability that the largest exceeds the sum of the other two? Give an exact fraction.",
+]
+
+
 def git_commit() -> str | None:
     """Return the current commit hash, or None outside git."""
     try:
@@ -140,9 +154,15 @@ def cmd_freeze(args: argparse.Namespace, config: dict[str, Any]) -> None:
 
 def cmd_day1(args: argparse.Namespace, config: dict[str, Any]) -> None:
     """Check that each effort setting is accepted and changes reasoning tokens."""
-    items = [prompts.make_item(f"d{i:02d}", text, None) for i, text in enumerate(DAY1_PROMPTS)]
+    prompt_set, prefix = (DAY1_HARD_PROMPTS, "h") if args.hard else (DAY1_PROMPTS, "d")
+    items = [prompts.make_item(f"{prefix}{i:02d}", text, None) for i, text in enumerate(prompt_set)]
     if args.provider:
         config = {**config, "provider": {"order": [args.provider], "allow_fallbacks": False}}
+    if args.efforts:
+        unknown = set(args.efforts) - set(config["efforts"])
+        if unknown:
+            sys.exit(f"unknown efforts {sorted(unknown)}; choose from {config['efforts']}")
+        config = {**config, "efforts": [e for e in config["efforts"] if e in args.efforts]}
     run_dir = RUNS_DIR / args.name
     execute(run_dir, config, {"day1": items}, {"day1": 1}, cost_cap=args.cost_cap,
             extra={"command": "day1"})
@@ -222,6 +242,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--name", default=f"day1-{datetime.now():%Y%m%d}")
     p.add_argument("--cost-cap", type=float, default=2.0)
     p.add_argument("--provider", help="pin one provider for this check, e.g. primeintellect/fp4")
+    p.add_argument("--efforts", nargs="+", help="subset of efforts to check (default: all in config)")
+    p.add_argument("--hard", action="store_true", help="use the 6 harder multi-step prompts")
     p.set_defaults(func=cmd_day1)
 
     p = sub.add_parser("run", help="pilot or full run (paid)")
