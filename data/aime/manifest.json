@@ -1,0 +1,13 @@
+{
+  "benchmark": "aime",
+  "source": {
+    "hf_dataset": "MathArena/aime_2026",
+    "split": "train",
+    "revision": "d61f486805306e6e6b5913504c07763a99e1b112"
+  },
+  "template_version": "aime-v1",
+  "seed": 20261130,
+  "n_items": 30,
+  "items_sha256": "sha256:b2abd62f1749caf71a10231772922f3f54d69a500d0595db19cee62f4a78007b",
+  "frozen_at": "2026-11-25T17:45:06.989831+00:00"
+}

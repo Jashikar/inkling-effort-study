@@ -91,17 +91,17 @@ def attempt(content, finish_reason="stop"):
 
 
 def test_scorer_reads_content_not_reasoning():
-    row = score_record(attempt("Answer: B"), gold="B")
+    row = score_record(attempt("Answer: B"), {"gold": "B"})
     assert row["correct"] and row["extracted"] == "B"
 
 
 def test_truncated_counts_as_wrong_in_primary_metric():
-    row = score_record(attempt("Answer: B", finish_reason="length"), gold="B")
+    row = score_record(attempt("Answer: B", finish_reason="length"), {"gold": "B"})
     assert row["answer_correct"] and row["truncated"] and not row["correct"]
 
 
 def test_no_answer_is_separate_from_wrong():
-    row = score_record(attempt("hmm"), gold="B")
+    row = score_record(attempt("hmm"), {"gold": "B"})
     assert not row["extract_ok"] and not row["correct"]
 
 

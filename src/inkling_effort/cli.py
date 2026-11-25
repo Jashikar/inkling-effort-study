@@ -145,6 +145,13 @@ def cmd_freeze(args: argparse.Namespace, config: dict[str, Any]) -> None:
         items = [prompts.ifeval_item(row) for row in rows]
         name, version = "ifeval", prompts.IFEVAL_TEMPLATE_VERSION
         source["subset"] = {"n": n, "seed": seed, "of": len(dataset)}
+    elif args.benchmark == "aime":
+        # MathArena's verified copy (CC BY-NC-SA 4.0), the same contest arXiv 2610.34491 used.
+        source = {"hf_dataset": "MathArena/aime_2026", "split": "train"}
+        dataset = load_dataset(source["hf_dataset"], split=source["split"])
+        items = [prompts.aime_item(f"aime2026-{row['problem_idx']:02d}", row["problem"], row["answer"])
+                 for row in sorted(dataset, key=lambda r: r["problem_idx"])]
+        name, version = "aime", prompts.AIME_TEMPLATE_VERSION
     else:
         sys.exit(f"unknown benchmark {args.benchmark!r}")
     source["revision"] = hub_revision(source["hf_dataset"])
@@ -235,7 +242,7 @@ def main(argv: list[str] | None = None) -> None:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("freeze", help="download and freeze a benchmark")
-    p.add_argument("benchmark", choices=["gpqa", "ifeval"])
+    p.add_argument("benchmark", choices=["gpqa", "ifeval", "aime"])
     p.set_defaults(func=cmd_freeze)
 
     p = sub.add_parser("day1", help="Day-1 effort check (about 60 paid calls)")

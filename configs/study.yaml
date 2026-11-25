@@ -20,7 +20,7 @@ seed: 20261130           # work order shuffle, subsets, GPQA choice order
 
 benchmarks:
   gpqa_diamond: {samples: 2}
-  aime: {samples: 4}                 # TODO: choose the source dataset (e.g. AIME 2026) and check its license
+  aime: {samples: 4}                 # MathArena/aime_2026 (CC BY-NC-SA 4.0), frozen 2026-11-25
   ifeval: {samples: 1, subset: 200}
   livecodebench: {samples: 2, n_recent: 100}   # TODO: needs a sandbox (Docker or WSL2) before scoring
 
