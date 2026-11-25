@@ -1,0 +1,14 @@
+{
+  "benchmark": "gpqa_diamond",
+  "source": {
+    "hf_dataset": "Idavidrein/gpqa",
+    "config": "gpqa_diamond",
+    "split": "train",
+    "revision": "83022cefff930aea54f654c0b282e74b9eeda5c6"
+  },
+  "template_version": "gpqa-v1",
+  "seed": 20261130,
+  "n_items": 198,
+  "items_sha256": "sha256:e70a797d3f6972bf77d6d9f892f81f2c5bca92c3fa55cb18d5196891183dae23",
+  "frozen_at": "2026-11-25T17:24:08.743313+00:00"
+}
