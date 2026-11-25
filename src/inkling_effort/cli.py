@@ -141,6 +141,8 @@ def cmd_freeze(args: argparse.Namespace, config: dict[str, Any]) -> None:
 def cmd_day1(args: argparse.Namespace, config: dict[str, Any]) -> None:
     """Check that each effort setting is accepted and changes reasoning tokens."""
     items = [prompts.make_item(f"d{i:02d}", text, None) for i, text in enumerate(DAY1_PROMPTS)]
+    if args.provider:
+        config = {**config, "provider": {"order": [args.provider], "allow_fallbacks": False}}
     run_dir = RUNS_DIR / args.name
     execute(run_dir, config, {"day1": items}, {"day1": 1}, cost_cap=args.cost_cap,
             extra={"command": "day1"})
@@ -219,6 +221,7 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("day1", help="Day-1 effort check (about 60 paid calls)")
     p.add_argument("--name", default=f"day1-{datetime.now():%Y%m%d}")
     p.add_argument("--cost-cap", type=float, default=2.0)
+    p.add_argument("--provider", help="pin one provider for this check, e.g. primeintellect/fp4")
     p.set_defaults(func=cmd_day1)
 
     p = sub.add_parser("run", help="pilot or full run (paid)")
