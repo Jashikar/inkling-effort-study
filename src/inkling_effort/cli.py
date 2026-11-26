@@ -126,6 +126,32 @@ def execute(run_dir: Path, config: dict[str, Any], items_by_benchmark: dict[str,
         print(f"STOPPED: {summary.stopped_reason}")
 
 
+def freeze_livecodebench_rows(n_recent: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Build items for the n most recent LiveCodeBench problems (writes their test files).
+
+    The HF repo's loading script isn't supported by current `datasets`, so the
+    release files are read directly at a pinned revision. test5 and test6 hold
+    the newest problems (through 2025-04-06).
+    """
+    from huggingface_hub import HfApi, hf_hub_download
+
+    repo = "livecodebench/code_generation_lite"
+    revision = HfApi().dataset_info(repo).sha
+    files = ["test5.jsonl", "test6.jsonl"]
+    rows = []
+    for name in files:
+        path = hf_hub_download(repo, name, repo_type="dataset", revision=revision)
+        with open(path, encoding="utf-8") as handle:
+            rows.extend(json.loads(line) for line in handle)
+    newest = sorted(rows, key=lambda r: (r["contest_date"], r["question_id"]), reverse=True)[:n_recent]
+    newest.sort(key=lambda r: (r["contest_date"], r["question_id"]))
+    items = [prompts.lcb_item(row, DATA_DIR) for row in newest]
+    source = {"hf_dataset": repo, "files": files, "revision": revision,
+              "selection": f"{n_recent} most recent by contest_date",
+              "date_range": [newest[0]["contest_date"][:10], newest[-1]["contest_date"][:10]]}
+    return items, source
+
+
 def cmd_freeze(args: argparse.Namespace, config: dict[str, Any]) -> None:
     """Download a benchmark and freeze it to data/."""
     from datasets import load_dataset  # slow import, only needed here
@@ -152,9 +178,12 @@ def cmd_freeze(args: argparse.Namespace, config: dict[str, Any]) -> None:
         items = [prompts.aime_item(f"aime2026-{row['problem_idx']:02d}", row["problem"], row["answer"])
                  for row in sorted(dataset, key=lambda r: r["problem_idx"])]
         name, version = "aime", prompts.AIME_TEMPLATE_VERSION
+    elif args.benchmark == "livecodebench":
+        items, source = freeze_livecodebench_rows(config["benchmarks"]["livecodebench"]["n_recent"])
+        name, version = "livecodebench", prompts.LCB_TEMPLATE_VERSION
     else:
         sys.exit(f"unknown benchmark {args.benchmark!r}")
-    source["revision"] = hub_revision(source["hf_dataset"])
+    source.setdefault("revision", hub_revision(source["hf_dataset"]))
     path = prompts.write_frozen(DATA_DIR, name, items, source, version, seed)
     print(f"froze {len(items)} {name} items -> {path}")
 
@@ -261,7 +290,7 @@ def main(argv: list[str] | None = None) -> None:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("freeze", help="download and freeze a benchmark")
-    p.add_argument("benchmark", choices=["gpqa", "ifeval", "aime"])
+    p.add_argument("benchmark", choices=["gpqa", "ifeval", "aime", "livecodebench"])
     p.set_defaults(func=cmd_freeze)
 
     p = sub.add_parser("day1", help="Day-1 effort check (about 60 paid calls)")

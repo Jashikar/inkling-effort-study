@@ -1,0 +1,21 @@
+{
+  "benchmark": "livecodebench",
+  "source": {
+    "hf_dataset": "livecodebench/code_generation_lite",
+    "files": [
+      "test5.jsonl",
+      "test6.jsonl"
+    ],
+    "revision": "0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
+    "selection": "100 most recent by contest_date",
+    "date_range": [
+      "2025-02-15",
+      "2025-04-06"
+    ]
+  },
+  "template_version": "lcb-generic-v1",
+  "seed": 20261130,
+  "n_items": 100,
+  "items_sha256": "sha256:67e5c6f2b7fd0b4613e366e01878b6b75ba97915cf1c9b9fee29d578874a45eb",
+  "frozen_at": "2026-11-26T18:46:57.445744+00:00"
+}

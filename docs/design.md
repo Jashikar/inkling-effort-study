@@ -147,10 +147,33 @@ correctness of item i over its samples at effort e.
      answer. "No answer" counts as its own value.
    - Report the mean over items, per benchmark and effort.
 
-## Open items
+## LiveCodeBench (built 2026-11-26)
 
-- LiveCodeBench: freeze problems released after the model's cutoff. Score with
-  the official grader inside a sandbox (Docker or WSL2: no network, memory cap,
-  timeout). Neither is set up on this machine yet.
+- **Problems:** the 100 most recent in `livecodebench/code_generation_lite`
+  (revision 0fe84c39, files test5 and test6): Feb 15 to Apr 6, 2025. That's 61
+  AtCoder (stdin) and 39 LeetCode (function) problems, 23 easy, 31 medium and
+  46 hard, with a median of 43 tests each. The public dataset stops in Apr 2025,
+  so "after the model's cutoff" isn't possible. Contamination is a stated
+  limitation, as for AIME. The effort comparison is relative, so it's still
+  meaningful.
+- **Prompt:** LiveCodeBench's generic system message and question template,
+  verbatim.
+- **Hidden tests:** decoded with an unpickler that refuses every global, so a
+  booby-trapped pickle can't run code. Stored gzip-compressed per problem in
+  data/livecodebench/tests/, with a sha256 in items.jsonl checked before every
+  grade. Gitignored.
+- **Code extraction:** the official rule, the text between the last two ``` lines.
+  With fewer than two, the response counts as no answer.
+- **Grading:** the official `testing_util.run_test`, unchanged, with a 6 s
+  per-test timeout and a global timeout of (6+1)·n+5 s. It runs in a fresh
+  container for every response, with no network, 2 GB of memory and no swap,
+  1 CPU, a pid limit of 128, a read-only filesystem plus a 256 MB /tmp, all
+  capabilities dropped, no-new-privileges, and uid 65534. Image
+  `inkling-lcb-grader:1`, built from docker/lcb-grader/.
+- **Metric:** pass@1, so a response passes only if every test passes. A sandbox
+  failure is never scored as wrong; it's reported and regraded.
+- **Samples:** 2 per problem per effort, so 1,000 calls.
+
+## Open items
 - Effort names: the lab's numeric effort (0.99) corresponds only to "xhigh". How
   the other OpenRouter names map to numbers is undocumented, so say so.
