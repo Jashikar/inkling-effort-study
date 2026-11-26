@@ -105,15 +105,52 @@ recorded separately from "wrong". Bump `scorer_version` when a scorer changes.
   point estimate.
 - **AIME** (30 items) moves in steps of about 3 points, and its 95% CI is roughly
   ±15 points. Say so rather than claim a sharp threshold.
+- **Cost per correct answer** for a benchmark and effort is the total cost of
+  all its calls divided by its number of correct answers.
+
+## Secondary metrics (registered 2026-11-26, before the full run started)
+
+These are exploratory. Every one is reported for every benchmark and effort it
+applies to, whatever the result, and none is chosen afterwards. CIs use the same
+item-level paired bootstrap as above. Notation: p_i(e) is the mean primary
+correctness of item i over its samples at effort e.
+
+1. **Majority vote vs effort (AIME only; it's the only benchmark with 4 samples).**
+   - For each item and effort, maj@4(e) is the most common extracted answer over
+     the 4 samples.
+   - Truncated and no-answer samples abstain. If all 4 abstain, the item is wrong.
+     Ties are broken with a seeded RNG (seed 20261130).
+   - Compare maj@4 accuracy at each effort with the single-sample accuracy at
+     xhigh (the mean of p_i(xhigh)).
+   - Cost: the sum of the 4 samples' costs at e vs the mean cost of one xhigh
+     sample.
+   - Headline: whether maj@4 at minimal or low matches or beats single-sample
+     xhigh at equal or lower cost.
+2. **Adaptivity: does the model think longer on harder items?**
+   - For each benchmark and effort e, compute Spearman ρ between item difficulty
+     and mean reasoning tokens at e.
+   - Difficulty is 1 − mean correctness over all *other* efforts and samples
+     (leaving out e), so it isn't mechanically tied to tokens at e through
+     truncation.
+   - Report ρ with a bootstrap CI over items.
+3. **Item flips (compares with arXiv 2610.34491).**
+   - For each benchmark and effort pair (a lower, b higher): "lost" is the number
+     of items with p_i(a) > p_i(b), and "gained" the number with p_i(b) > p_i(a).
+     Net = gained − lost.
+   - Reported for adjacent pairs and for each effort vs xhigh.
+4. **Answer length.**
+   - Visible answer tokens = completion_tokens − reasoning_tokens.
+   - Report the median per benchmark and effort, and its ratio to minimal, next
+     to the same figures for reasoning tokens.
+5. **Consistency (GPQA and AIME, which have 2+ samples).**
+   - For each item at effort e: the share of sample pairs with the same extracted
+     answer. "No answer" counts as its own value.
+   - Report the mean over items, per benchmark and effort.
 
 ## Open items
 
-- Day 1: pin a provider, check whether reasoning tokens count toward `max_tokens`,
-  and record how OpenRouter's effort names map to the lab's numeric effort (0.99).
-- Pilot: set `max_tokens` above the p99 of xhigh output tokens, and set the sample
-  counts to fit the budget.
-- AIME: choose the source dataset and check its license. Write a freeze loader.
-- IFEval scorer: use the official instruction-following checker, prompt-level strict.
 - LiveCodeBench: freeze problems released after the model's cutoff. Score with
   the official grader inside a sandbox (Docker or WSL2: no network, memory cap,
   timeout). Neither is set up on this machine yet.
+- Effort names: the lab's numeric effort (0.99) corresponds only to "xhigh". How
+  the other OpenRouter names map to numbers is undocumented, so say so.
