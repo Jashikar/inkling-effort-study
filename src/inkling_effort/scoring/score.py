@@ -27,7 +27,7 @@ from .livecodebench import GraderError, grade_response
 # A scorer takes (content, frozen item, data_dir) and returns extracted,
 # extract_ok, answer_correct and optional benchmark-specific details.
 Scorer = Callable[[str | None, dict[str, Any], Path | None], dict[str, Any]]
-SANDBOX_WORKERS = 4
+SANDBOX_WORKERS = 2  # each container may use up to 2 GB; this laptop has run low on memory before
 
 
 def _exact_match(extractor: Callable[[str | None], Any]) -> Scorer:

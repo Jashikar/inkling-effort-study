@@ -174,6 +174,33 @@ correctness of item i over its samples at effort e.
   failure is never scored as wrong; it's reported and regraded.
 - **Samples:** 2 per problem per effort, so 1,000 calls.
 
+### LiveCodeBench analysis (registered 2026-11-26, before any LiveCodeBench response exists)
+
+- **Primary metric:** pass@1, meaning every test passes, with truncated
+  responses counted as failures (as for the other benchmarks). Truncation and
+  no-code rates are reported per effort.
+- **Carried over unchanged:**
+  - accuracy with an item-level paired bootstrap 95% CI
+  - "keeps 95% of xhigh" from the lower CI bound of the ratio
+  - cost per correct answer
+  - median latency and tokens
+  - secondary metric 2 (adaptivity), metric 3 (item flips) and metric 4 (answer length)
+- **Consistency (adapts secondary metric 5):** extracted programs are almost
+  never textually identical, so consistency here is the share of items whose 2
+  samples agree on pass/fail at a given effort. Majority vote (metric 1) doesn't
+  apply.
+- **Difficulty breakdown (new):** everything above is also reported separately
+  for LiveCodeBench's own easy (23), medium (31) and hard (46) labels. The
+  bootstrap resamples items within each label. The hard label is where effort
+  is expected to matter most, and that expectation is recorded here before the
+  data. The easy and medium groups are small, so their CIs will be wide; report
+  them as descriptive, not as separate threshold claims.
+- **Grading environment:** fixed for every effort. It's the same image, the
+  same machine (the founder's Windows laptop through Docker Desktop), 1 CPU
+  per container, a 6 s per-test timeout, and at most 2 containers at once.
+  Absolute pass rates may differ slightly on faster or slower machines, but the
+  comparison between efforts is unaffected.
+
 ## Open items
 - Effort names: the lab's numeric effort (0.99) corresponds only to "xhigh". How
   the other OpenRouter names map to numbers is undocumented, so say so.
