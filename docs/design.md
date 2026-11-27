@@ -201,6 +201,23 @@ correctness of item i over its samples at effort e.
   Absolute pass rates may differ slightly on faster or slower machines, but the
   comparison between efforts is unaffected.
 
+## Planned sensitivity test: a higher token limit (agreed 2026-11-26, before lcb-v1 results)
+
+- **Purpose:** check what the 131k limit hides. Do cut-off answers finish, and
+  are they right, when given more room?
+- **Selection (fixed in advance, not chosen by looking at answers):** every
+  LiveCodeBench response in lcb-v1 with finish_reason "length". The same exact
+  keys (item, effort, sample) are re-sent with only max_tokens raised. The
+  15 truncated GPQA/AIME responses in full-v1 may be added the same way.
+- **Kept separate:** it goes in its own run folder, because the config
+  fingerprint differs, and its results never replace or enter the primary 131k
+  numbers. It's reported as a sensitivity analysis: how many finish, their
+  pass rate, tokens, time and cost per effort, and how primary accuracy would
+  change if the limit were higher.
+- **To decide when the truncated count is known:** the higher limit (e.g.
+  262,144) and the budget, since each such call may cost about $0.13 and take
+  30+ minutes.
+
 ## Open items
 - Effort names: the lab's numeric effort (0.99) corresponds only to "xhigh". How
   the other OpenRouter names map to numbers is undocumented, so say so.
