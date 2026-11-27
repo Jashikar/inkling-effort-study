@@ -310,6 +310,14 @@ def cmd_report(args: argparse.Namespace, config: dict[str, Any]) -> None:
     print(f"  total: ${sum(projection.values()):.2f}")
 
 
+def cmd_figures(args: argparse.Namespace, config: dict[str, Any]) -> None:
+    """Recompute every published number and figure from the scored runs."""
+    from .analysis.figures import build
+
+    out = build()
+    print(f"wrote {out['results']}/summary.json, summary.md and figures to {out['figures']}")
+
+
 def main(argv: list[str] | None = None) -> None:
     """Entry point for `uv run inkling`."""
     load_dotenv(PROJECT_ROOT / ".env")
@@ -348,6 +356,9 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("score", help="score a run")
     p.add_argument("--name", required=True)
     p.set_defaults(func=cmd_score)
+
+    p = sub.add_parser("figures", help="recompute all published numbers and figures (free)")
+    p.set_defaults(func=cmd_figures)
 
     p = sub.add_parser("report", help="summarize a scored run and project full-run cost")
     p.add_argument("--name", required=True)
