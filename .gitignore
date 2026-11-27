@@ -21,3 +21,6 @@ scores/*
 
 # LiveCodeBench hidden tests (large; benchmark content)
 data/**/tests/
+
+# Private analysis notes (contain benchmark text: never commit)
+analysis/private/

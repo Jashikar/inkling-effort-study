@@ -26,7 +26,7 @@ from . import prompts
 from .client import OpenRouterClient
 from .config import (DATA_DIR, DEFAULT_CONFIG, PROJECT_ROOT, RUNS_DIR, SCORES_DIR,
                      load_config, model_settings, request_fingerprint)
-from .records import JsonlAppender, read_jsonl
+from .records import JsonlAppender, WorkItem, read_jsonl
 from .runner import ATTEMPTS_FILE, RunSettings, build_work, run, shuffle_work
 from .scoring.score import score_run
 
@@ -105,11 +105,14 @@ def start_invocation(run_dir: Path, config: dict[str, Any], extra: dict[str, Any
 
 
 def execute(run_dir: Path, config: dict[str, Any], items_by_benchmark: dict[str, list[dict]],
-            samples: dict[str, int], cost_cap: float | None, extra: dict[str, Any]) -> None:
-    """Shared path for day1 and run: build, shuffle, log, run, print a summary."""
+            samples: dict[str, int], cost_cap: float | None, extra: dict[str, Any],
+            work: list[WorkItem] | None = None) -> None:
+    """Shared path for day1, run and rerun: build (unless given work), shuffle, log, run, summarize."""
     api_key = require_api_key()  # before touching disk, so a missing key leaves no run folder
     settings = model_settings(config)
-    work = shuffle_work(build_work(items_by_benchmark, config["efforts"], samples), config["seed"])
+    if work is None:
+        work = build_work(items_by_benchmark, config["efforts"], samples)
+    work = shuffle_work(work, config["seed"])
     start_invocation(run_dir, config, {"n_work_items": len(work), **extra})
     client = OpenRouterClient(api_key, settings)
     print(f"{len(work)} work items -> {run_dir / ATTEMPTS_FILE}")
@@ -249,6 +252,32 @@ def cmd_run(args: argparse.Namespace, config: dict[str, Any]) -> None:
             extra={"command": "run", "benchmarks": args.benchmarks, "limit": args.limit})
 
 
+def cmd_rerun(args: argparse.Namespace, config: dict[str, Any]) -> None:
+    """Re-send every truncated response of a run with a higher max_tokens, into a new run folder."""
+    from .rerun import truncated_work
+
+    source = RUNS_DIR / args.source / ATTEMPTS_FILE
+    if not source.exists():
+        sys.exit(f"{source} not found")
+    if args.name == args.source:
+        sys.exit("--name must be a new run folder, not the source run")
+    if args.max_tokens <= config["max_tokens"]:
+        sys.exit(f"--max-tokens must be above the study's {config['max_tokens']}")
+    benchmarks = args.benchmarks or sorted(config["benchmarks"])
+    frozen = {b: prompts.load_frozen(DATA_DIR, b) for b in benchmarks if (DATA_DIR / b / "manifest.json").exists()}
+    work = truncated_work(source, frozen, benchmarks)
+    if not work:
+        sys.exit(f"no truncated responses in {args.source} for {benchmarks}")
+    # About 55 tokens/s is the slowest speed seen; allow that plus 10 minutes.
+    timeout = max(config["timeout_s"], int(args.max_tokens / 55) + 600)
+    config = {**config, "max_tokens": args.max_tokens, "timeout_s": timeout}
+    print(f"re-sending {len(work)} truncated responses from {args.source} with max_tokens "
+          f"{args.max_tokens} (timeout {timeout}s)")
+    execute(RUNS_DIR / args.name, config, {}, {}, cost_cap=args.cost_cap,
+            extra={"command": "rerun", "source_run": args.source, "selection": "finish_reason == length",
+                   "benchmarks": benchmarks}, work=work)
+
+
 def cmd_score(args: argparse.Namespace, config: dict[str, Any]) -> None:
     """Score a run's ok attempts."""
     out = score_run(RUNS_DIR / args.name, DATA_DIR, SCORES_DIR)
@@ -307,6 +336,14 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--limit", type=int, help="pilot: N seeded items per benchmark, 1 sample each")
     p.add_argument("--cost-cap", type=float)
     p.set_defaults(func=cmd_run)
+
+    p = sub.add_parser("rerun", help="re-send a run's truncated responses with a higher max_tokens (paid)")
+    p.add_argument("--source", required=True, help="run folder to take truncated responses from")
+    p.add_argument("--name", required=True, help="new run folder for the re-sent responses")
+    p.add_argument("--max-tokens", type=int, required=True)
+    p.add_argument("--benchmarks", nargs="+", help="limit to these benchmarks")
+    p.add_argument("--cost-cap", type=float, required=True, help="stop at this many dollars")
+    p.set_defaults(func=cmd_rerun)
 
     p = sub.add_parser("score", help="score a run")
     p.add_argument("--name", required=True)
