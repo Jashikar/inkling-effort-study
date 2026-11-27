@@ -203,6 +203,11 @@ correctness of item i over its samples at effort e.
 
 ## Planned sensitivity test: a higher token limit (agreed 2026-11-26, before lcb-v1 results)
 
+**Outcome (2026-11-27): not run.** A best-case bound, counting every truncated
+response as correct, changed no conclusion on any benchmark, so the rerun
+couldn't affect the findings. The bound is reported instead, labelled as a
+post-hoc robustness check. The plan below is kept for the record.
+
 - **Purpose:** check what the 131k limit hides. Do cut-off answers finish, and
   are they right, when given more room?
 - **Selection (fixed in advance, not chosen by looking at answers):** every
