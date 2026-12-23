@@ -80,7 +80,7 @@ confidence intervals, is in [results/summary.md](results/summary.md).
   may be inflated.
 - **One provider, one quantization.** Other providers or full-precision
   weights may score differently.
-- **The token limit.** 0.4% of GPQA and AIME answers, and 2.4% of LiveCodeBench
+- **The token limit.** 0.6% of GPQA and AIME answers, and 2.4% of LiveCodeBench
   answers, hit the 131k limit. As a post-hoc check, counting every one of them
   as correct changes no conclusion above.
 - **Small sets.** AIME has 30 problems, and LiveCodeBench's easy and medium
