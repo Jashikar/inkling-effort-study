@@ -24,3 +24,6 @@ data/**/tests/
 
 # Private analysis notes (contain benchmark text: never commit)
 analysis/private/
+
+# Local notes (private)
+CLAUDE.md
